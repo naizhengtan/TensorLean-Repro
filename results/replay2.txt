@@ -1,0 +1,8 @@
+=== linear_nobias
+  replay functional params={'rows': 1, 'cols': 1}  ->  1 element(s) of Out differ from the NumPy reference
+=== block_sum_nosync
+  replay race       params={'n': 1}  ->  compute-sanitizer: 1 error(s), e.g. Error: Race reported between Write access at block_sum_nosync+0xd0 in reduce.cu:47
+=== grouped_store_buggy
+  replay oob        params={'G': 1, 'M': 1}  ->  kernel execution: CUDA_ERROR_LAUNCH_FAILED (719); compute-sanitizer: 249 error(s), e.g. Invalid __global__ write of size 4 bytes
+  replay race       params={'G': 2, 'M': 1}  ->  5 element(s) of D differ from the NumPy reference
+  replay functional params={'G': 1, 'M': 1}  ->  no fault; outputs D[:4]=[0.2739233672618866, -0.46042656898498535, -0.9180529713630676, -0.9669447541236877]

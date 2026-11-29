@@ -1,0 +1,405 @@
+
+=== softmax_rows  (attention_like.cu)  y = softmax(x, dim=-1)
+[PROVED ] launch     launch configuration valid
+[PROVED ] overflow   29 obligations discharged
+[PROVED ] divzero    no obligations
+[PROVED ] align      4 obligations discharged
+    (remaining checks over ideal integers)
+[PROVED ] oob        4 obligations discharged
+[PROVED ] race       race-free: 4 access pairs ordered or disjoint
+[PROVED ] coverage   every element of Y is written
+[PROVED ] functional Y == spec_math over the reals (1 store site(s))
+[PROVED ] tolerance  |Y_float - Y_real| <= 0.000266 (rel; spec_tol 0.001)
+--> VERIFIED  in 742.1s   expected VERIFIED  OK
+
+=== combine_buggy  (attention_like.cu)  out[i] = sum_s partial[s, i]
+[PROVED ] launch     launch configuration valid
+[PROVED ] overflow   15 obligations discharged
+[PROVED ] divzero    no obligations
+[PROVED ] align      2 obligations discharged
+    (remaining checks over ideal integers)
+[PROVED ] oob        2 obligations discharged
+[PROVED ] race       race-free: 2 access pairs ordered or disjoint
+[BUG    ] coverage   some elements of output Out are never written (uninitialized output)
+            witness: partial=0x8, out=0x4, num_splits=1, n=1, ctaid.x=0, tid.x=0, Out[0]=0
+[PROVED ] functional Out == spec_math over the reals (1 store site(s))
+[PROVED ] tolerance  |Out_float - Out_real| <= 0.000969 (abs; spec_tol 0.001)
+--> BUG ['coverage'] in 185.3s   expected ['coverage']  OK
+
+=== combine_fixed  (attention_like.cu)  out[i] = sum_s partial[s, i]
+[PROVED ] launch     launch configuration valid
+[PROVED ] overflow   14 obligations discharged
+[PROVED ] divzero    no obligations
+[PROVED ] align      2 obligations discharged
+    (remaining checks over ideal integers)
+[PROVED ] oob        2 obligations discharged
+[PROVED ] race       race-free: 2 access pairs ordered or disjoint
+[PROVED ] coverage   every element of Out is written
+[PROVED ] functional Out == spec_math over the reals (1 store site(s))
+[PROVED ] tolerance  |Out_float - Out_real| <= 0.000969 (abs; spec_tol 0.001)
+--> VERIFIED  in 185.3s   expected VERIFIED  OK
+
+=== rows_ceildiv_buggy  (attention_like.cu)  out = x over seqlen*num_heads rows
+[PROVED ] launch     launch configuration valid
+[BUG    ] overflow   integer wraparound: operand of shr.s32 outside [-2147483648, 2147483648)
+            at: shr.s32 	%r7, %r6, 31;
+            witness: x=0x1fffffe08, out=0x4, seqlen=2147483521, num_heads=1, ctaid.x=0, tid.x=0, ideal value=2147483648
+[BUG    ] overflow   integer wraparound: operand of shr.s32 outside [-2147483648, 2147483648)
+            at: shr.s32 	%r10, %r9, 7;
+            witness: x=0x4, out=0x1fffffe08, seqlen=2147483521, num_heads=1, ctaid.x=0, tid.x=0, ideal value=2147483648
+[PROVED ] divzero    no obligations
+[PROVED ] align      2 obligations discharged
+    (remaining checks over machine bit-vectors)
+[PROVED ] oob        2 obligations discharged
+[PROVED ] race       race-free: 2 access pairs ordered or disjoint
+[BUG    ] coverage   some elements of output Out are never written (uninitialized output)
+            witness: x=0x5709505a9030, out=0x1cc908380fc8, seqlen=13338407, num_heads=161, ctaid.x=0, tid.x=0, Out[0]=963772416
+[UNKNOWN] functional Out: skipped (integer overflow makes addresses diverge from the spec layout)
+--> BUG ['coverage', 'overflow'] in 7.2s   expected ['coverage', 'overflow']  OK
+
+=== rows_ceildiv_fixed  (attention_like.cu)  out = x over seqlen*num_heads rows
+[PROVED ] launch     launch configuration valid
+[PROVED ] overflow   17 obligations discharged
+[PROVED ] divzero    no obligations
+[PROVED ] align      2 obligations discharged
+    (remaining checks over ideal integers)
+[PROVED ] oob        2 obligations discharged
+[PROVED ] race       race-free: 2 access pairs ordered or disjoint
+[PROVED ] coverage   every element of Out is written
+[PROVED ] functional Out == spec_math over the reals (1 store site(s))
+--> VERIFIED  in 185.4s   expected VERIFIED  OK
+
+=== varlen_blocks_buggy  (attention_like.cu)  num_n_blocks[b] = min(seqlen_k[b], total/nnz)
+[PROVED ] launch     launch configuration valid
+[BUG    ] overflow   integer wraparound: operand of min.s32 outside [-2147483648, 2147483648)
+            at: min.s32 	%r10, %r8, %r9;
+            witness: seqlen_k=0x4, num_n_blocks=0x8, batch=1, total_blocks=1, nnz=0, ctaid.x=0, tid.x=0, ideal value=-2147483649
+[BUG    ] divzero    integer division by zero
+            at: div.s32 	%r9, %r2, %r3;
+            witness: seqlen_k=0x7ffffffc0000, num_n_blocks=0x6fbffff80020, batch=65536, total_blocks=0, nnz=0, ctaid.x=2, tid.x=0
+[PROVED ] align      2 obligations discharged
+    (remaining checks over machine bit-vectors)
+[PROVED ] oob        2 obligations discharged
+[PROVED ] race       race-free: 2 access pairs ordered or disjoint
+[PROVED ] coverage   every element of NB is written
+--> BUG ['divzero', 'overflow'] in 0.8s   expected ['divzero', 'overflow']  OK
+
+=== varlen_blocks_fixed  (attention_like.cu)  num_n_blocks[b] = min(seqlen_k[b], total/nnz)
+[PROVED ] launch     launch configuration valid
+[PROVED ] overflow   13 obligations discharged
+[PROVED ] divzero    1 obligations discharged
+[PROVED ] align      3 obligations discharged
+    (remaining checks over ideal integers)
+[PROVED ] oob        3 obligations discharged
+[PROVED ] race       race-free: 5 access pairs ordered or disjoint
+[PROVED ] coverage   every element of NB is written
+--> VERIFIED  in 0.2s   expected VERIFIED  OK
+
+=== row_max_buggy  (attention_like.cu)  part[r, t] = max_{i = t mod 256} x[r, i]
+[PROVED ] launch     launch configuration valid
+[BUG    ] overflow   integer wraparound: operand of setp.lt.s32 outside [-2147483648, 2147483648)
+            at: setp.lt.s32 	%p2, %r6, %r4;
+            witness: x=0x404, part=0x4, rows=1, n_cols=2147483393, ctaid.x=0, tid.x=0, ideal value=2147483648
+[PROVED ] divzero    no obligations
+[PROVED ] align      2 obligations discharged
+    (remaining checks over machine bit-vectors)
+[UNKNOWN] oob        load (global, 4B) outside input tensors (solver timeout)
+            at: ld.global.f32 	%f6, [%rd19];
+[PROVED ] race       race-free: 5 access pairs ordered or disjoint
+[UNKNOWN] coverage   coverage of Part: no inverse layout found
+--> BUG ['overflow'] in 95.0s   expected ['overflow']  OK
+
+=== row_max_fixed  (attention_like.cu)  part[r, t] = max_{i = t mod 256} x[r, i]
+[PROVED ] launch     launch configuration valid
+[PROVED ] overflow   16 obligations discharged
+[PROVED ] divzero    no obligations
+[PROVED ] align      2 obligations discharged
+    (remaining checks over ideal integers)
+[PROVED ] oob        2 obligations discharged
+[PROVED ] race       race-free: 5 access pairs ordered or disjoint
+[PROVED ] coverage   every element of Part is written
+--> VERIFIED  in 0.4s   expected VERIFIED  OK
+
+=== vec_add  (elementwise.cu)  c = a + b
+[PROVED ] launch     launch configuration valid
+[PROVED ] overflow   9 obligations discharged
+[PROVED ] divzero    no obligations
+[PROVED ] align      3 obligations discharged
+    (remaining checks over ideal integers)
+[PROVED ] oob        3 obligations discharged
+[PROVED ] race       race-free: 3 access pairs ordered or disjoint
+[PROVED ] coverage   every element of C is written
+[PROVED ] functional C == spec_math over the reals (1 store site(s))
+[PROVED ] tolerance  |C_float - C_real| <= 0.00119 (abs; spec_tol 0.002)
+--> VERIFIED  in 370.4s   expected VERIFIED  OK
+
+=== row_scale_buggy  (elementwise.cu)  y[r, :] = alpha * x[r, :]  (strided rows)
+[PROVED ] launch     launch configuration valid
+[BUG    ] overflow   integer wraparound: result of mul.lo.s32 outside [-2147483648, 4294967296)
+            at: mul.lo.s32 	%r2, %r8, %r7;
+            witness: x=0x4, y=0x1000000004, rows=1048576, cols=1, stride=16384, ctaid.x=1048575, tid.x=0, ideal value=17179852800
+[BUG    ] overflow   integer wraparound: result of add.s32 outside [-2147483648, 4294967296)
+            at: add.s32 	%r9, %r10, %r2;
+            witness: x=0x4, y=0x1000000004, rows=1048576, cols=16257, stride=16384, ctaid.x=1048575, tid.x=0, ideal value=17179869056
+[BUG    ] overflow   integer wraparound: operand of mul.wide.s32 outside [-2147483648, 2147483648)
+            at: mul.wide.s32 	%rd5, %r9, 4;
+            witness: x=0x4, y=0x1000000004, rows=1048576, cols=16257, stride=16384, ctaid.x=1048575, tid.x=0, ideal value=17179869056
+[PROVED ] divzero    no obligations
+[PROVED ] align      2 obligations discharged
+    (remaining checks over machine bit-vectors)
+[BUG    ] oob        load (global, 4B) outside input tensors
+            at: ld.global.f32 	%f2, [%rd6];
+            witness: x=0x2c013ffffb54, y=0x288001dfec50, rows=802930, cols=512, stride=4608, ctaid.x=524288, tid.x=42, addr=48376364138492, &X=48383880330068
+[BUG    ] oob        store (global, 4B) outside output tensors
+            at: st.global.f32 	[%rd7], %f3;
+            witness: x=0x5378a84acd34, y=0x6aa0f2aad9cc, rows=967, cols=4260054, stride=8478486, ctaid.x=281, tid.x=42, addr=117231849323788, &Y=117239498594764
+[BUG    ] race       write-write inter-CTA data race on global memory: `st.global.f32 	[%rd7], %f3;` vs `st.global.f32 	[%rd7], %f3;`
+            at: st.global.f32 	[%rd7], %f3;
+            witness: x=0x2ff6a4150410, y=0x27fea6fbfffc, rows=513, cols=9109512, stride=16777216, ctaid.x@A=378, tid.x@A=51, ctaid.x@B=122, tid.x@B=51, addr=43982900282568
+[BUG    ] coverage   some elements of output Y are never written (uninitialized output)
+            witness: x=0x550c090606f0, y=0x8204, rows=659500, cols=15296, stride=15338, ctaid.x=0, tid.x=0, Y[0]=561747, Y[1]=14208
+[UNKNOWN] functional Y: skipped (integer overflow makes addresses diverge from the spec layout)
+--> BUG ['coverage', 'oob', 'overflow', 'race'] in 15.3s   expected ['coverage', 'oob', 'overflow', 'race']  OK
+
+=== row_scale_fixed  (elementwise.cu)  y[r, :] = alpha * x[r, :]  (strided rows)
+[PROVED ] launch     launch configuration valid
+[PROVED ] overflow   13 obligations discharged
+[PROVED ] divzero    no obligations
+[PROVED ] align      2 obligations discharged
+    (remaining checks over ideal integers)
+[PROVED ] oob        2 obligations discharged
+[PROVED ] race       race-free: 2 access pairs ordered or disjoint
+[PROVED ] coverage   every element of Y is written
+[PROVED ] functional Y == spec_math over the reals (1 store site(s))
+[PROVED ] tolerance  |Y_float - Y_real| <= 5.96e-08 (rel; spec_tol 1e-06)
+--> VERIFIED  in 15.1s   expected VERIFIED  OK
+
+=== tail_store_buggy  (elementwise.cu)  lse = 0.5 * lse_partial
+[PROVED ] launch     launch configuration valid
+[PROVED ] overflow   7 obligations discharged
+[PROVED ] divzero    no obligations
+[PROVED ] align      2 obligations discharged
+    (remaining checks over ideal integers)
+[BUG    ] oob        load (global, 4B) outside input tensors
+            at: ld.global.f32 	%f1, [%rd6];
+            witness: lse_partial=0x4, lse=0xc, total=2, ctaid.x=0, tid.x=2, addr=12, &LP=4
+[BUG    ] oob        store (global, 4B) outside output tensors
+            at: st.global.f32 	[%rd7], %f2;
+            witness: lse_partial=0x4, lse=0xc, total=2, ctaid.x=0, tid.x=2, addr=20, &LSE=12
+[PROVED ] race       race-free: 2 access pairs ordered or disjoint
+[PROVED ] coverage   every element of LSE is written
+[PROVED ] functional LSE == spec_math over the reals (1 store site(s))
+--> BUG ['oob'] in 0.2s   expected ['oob']  OK
+
+=== tail_store_fixed  (elementwise.cu)  lse = 0.5 * lse_partial
+[PROVED ] launch     launch configuration valid
+[PROVED ] overflow   8 obligations discharged
+[PROVED ] divzero    no obligations
+[PROVED ] align      2 obligations discharged
+    (remaining checks over ideal integers)
+[PROVED ] oob        2 obligations discharged
+[PROVED ] race       race-free: 2 access pairs ordered or disjoint
+[PROVED ] coverage   every element of LSE is written
+[PROVED ] functional LSE == spec_math over the reals (1 store site(s))
+--> VERIFIED  in 0.2s   expected VERIFIED  OK
+
+=== grouped_store_buggy  (gemm_like.cu)  d[g, m, :] = acc[g, m, :] (packed groups)
+[PROVED ] launch     launch configuration valid
+[PROVED ] overflow   34 obligations discharged
+[PROVED ] divzero    1 obligations discharged
+[PROVED ] align      2 obligations discharged
+[PROVED ] assert     1 obligations discharged
+    (remaining checks over ideal integers)
+[BUG    ] oob        store (global, 4B) outside output tensors
+            at: st.global.f32 	[%rd19], %f1;
+            witness: acc=0x7ffffff70000, d=0x4, G=3, M=134, ctaid.x=8, tid.x=6, addr=411652, &D=4
+[BUG    ] race       write-write inter-CTA data race on global memory: `st.global.f32 	[%rd19], %f1;` vs `st.global.f32 	[%rd19], %f1;`
+            at: st.global.f32 	[%rd19], %f1;
+            witness: acc=0x4, d=0x7fffffff0000, G=2, M=32, ctaid.x@A=1, tid.x@A=15, tid.y@A=3, ctaid.x@B=0, tid.x@B=47, tid.y@B=3, addr=140737488338940
+[UNKNOWN] coverage   coverage of D: no inverse layout found
+[BUG    ] functional value written to D differs from spec_math (algebraic error != 0)
+            at: st.global.f32 	[%rd19], %f1;
+            witness: acc=0x100000000, d=0x100400000, G=42, M=32, ctaid.x=0, tid.x=63, tid.y=3, D[0]=1, D[1]=31, D[2]=255
+--> BUG ['functional', 'oob', 'race'] in 206.8s   expected ['functional', 'oob', 'race']  OK
+
+=== grouped_store_fixed  (gemm_like.cu)  d[g, m, :] = acc[g, m, :] (packed groups)
+[PROVED ] launch     launch configuration valid
+[PROVED ] overflow   35 obligations discharged
+[PROVED ] divzero    1 obligations discharged
+[PROVED ] align      2 obligations discharged
+[PROVED ] assert     1 obligations discharged
+    (remaining checks over ideal integers)
+[PROVED ] oob        2 obligations discharged
+[PROVED ] race       race-free: 2 access pairs ordered or disjoint
+[UNKNOWN] coverage   coverage of D: no inverse layout found
+[PROVED ] functional D == spec_math over the reals (1 store site(s))
+--> PARTIAL  in 266.2s   expected VERIFIED  OK
+
+=== scale_vec4_buggy  (gemm_like.cu)  y = a * x (float4 vectorised)
+[PROVED ] launch     launch configuration valid
+[BUG    ] align      misaligned 16-byte global access
+            at: ld.global.v4.f32 	{%f2, %f3, %f4, %f5}, [%rd5];
+            witness: x=0x8, y=0x6ffffffffff8, n=268434945, ctaid.x=3, tid.x=0, addr=6152
+[BUG    ] align      misaligned 16-byte global access
+            at: st.global.v4.f32 	[%rd7], {%f13, %f12, %f11, %f10};
+            witness: x=0x8, y=0x5fffcd800008, n=268434945, ctaid.x=3, tid.x=0, addr=105552269023240
+[PROVED ] overflow   8 obligations discharged
+[PROVED ] divzero    no obligations
+    (remaining checks over ideal integers)
+[BUG    ] oob        load (global, 16B) outside input tensors
+            at: ld.global.v4.f32 	{%f2, %f3, %f4, %f5}, [%rd5];
+            witness: x=0x4, y=0xc, n=2, ctaid.x=0, tid.x=0, addr=4, &X=4
+[BUG    ] oob        store (global, 16B) outside output tensors
+            at: st.global.v4.f32 	[%rd7], {%f13, %f12, %f11, %f10};
+            witness: x=0xc, y=0x4, n=2, ctaid.x=0, tid.x=0, addr=4, &Y=4
+[PROVED ] race       race-free: 2 access pairs ordered or disjoint
+[PROVED ] coverage   every element of Y is written
+[PROVED ] functional Y == spec_math over the reals (4 store site(s))
+--> BUG ['align', 'oob'] in 0.7s   expected ['align', 'oob']  OK
+
+=== scale_vec4_fixed  (gemm_like.cu)  y = a * x (float4 vectorised)
+[PROVED ] launch     launch configuration valid
+[PROVED ] overflow   21 obligations discharged
+[PROVED ] divzero    no obligations
+[PROVED ] align      4 obligations discharged
+    (remaining checks over ideal integers)
+[PROVED ] oob        4 obligations discharged
+[PROVED ] race       race-free: 7 access pairs ordered or disjoint
+[PROVED ] coverage   every element of Y is written
+[PROVED ] functional Y == spec_math over the reals (5 store site(s))
+--> VERIFIED  in 2.4s   expected VERIFIED  OK
+
+=== rowsum  (reduce.cu)  out[r] = sum_c x[r, c]
+[PROVED ] launch     launch configuration valid
+[PROVED ] overflow   15 obligations discharged
+[PROVED ] divzero    no obligations
+[PROVED ] align      2 obligations discharged
+    (remaining checks over ideal integers)
+[PROVED ] oob        2 obligations discharged
+[PROVED ] race       race-free: 2 access pairs ordered or disjoint
+[PROVED ] coverage   every element of Out is written
+[PROVED ] functional Out == spec_math over the reals (1 store site(s))
+[PROVED ] tolerance  |Out_float - Out_real| <= 1 (abs; spec_tol 1)
+--> VERIFIED  in 185.5s   expected VERIFIED  OK
+
+=== linear_nobias  (reduce.cu)  out = x @ w + bias
+[PROVED ] launch     launch configuration valid
+[PROVED ] overflow   17 obligations discharged
+[PROVED ] divzero    no obligations
+[PROVED ] align      3 obligations discharged
+    (remaining checks over ideal integers)
+[PROVED ] oob        3 obligations discharged
+[PROVED ] race       race-free: 3 access pairs ordered or disjoint
+[PROVED ] coverage   every element of Out is written
+[BUG    ] functional value written to Out differs from spec_math (algebraic error != 0)
+            at: st.global.f32 	[%rd17], %f9;
+            witness: x=0x100000000, w=0x140600000, bias=0x140800000, out=0x140e00000, rows=1048576, cols=257, ctaid.x=7800, tid.x=120, Out[0]=998520
+--> BUG ['functional'] in 185.7s   expected ['functional']  OK
+
+=== linear_bias  (reduce.cu)  out = x @ w + bias
+[PROVED ] launch     launch configuration valid
+[PROVED ] overflow   19 obligations discharged
+[PROVED ] divzero    no obligations
+[PROVED ] align      4 obligations discharged
+    (remaining checks over ideal integers)
+[PROVED ] oob        4 obligations discharged
+[PROVED ] race       race-free: 4 access pairs ordered or disjoint
+[PROVED ] coverage   every element of Out is written
+[PROVED ] functional Out == spec_math over the reals (1 store site(s))
+[PROVED ] tolerance  |Out_float - Out_real| <= 4 (abs; spec_tol 5)
+--> VERIFIED  in 370.7s   expected VERIFIED  OK
+
+=== block_sum_nosync  (reduce.cu)  out[b] = sum of x[256b : 256b+256] (smem tree)
+[PROVED ] launch     launch configuration valid
+[PROVED ] overflow   18 obligations discharged
+[PROVED ] divzero    no obligations
+[PROVED ] align      7 obligations discharged
+    (remaining checks over ideal integers)
+[PROVED ] oob        7 obligations discharged
+[BUG    ] race       read-write intra-CTA data race on shared memory: `st.shared.f32 	[%r4], %f8;` vs `ld.shared.f32 	%f5, [%r13];`
+            at: st.shared.f32 	[%r4], %f8;
+            witness: x=0x4, out=0xc, n=2, ctaid.x@A=0, tid.x@A=130, ctaid.x@B=0, tid.x@B=2, addr=4616
+[PROVED ] divergence 87 barrier(s) uniform across the CTA
+[PROVED ] coverage   every element of Out is written
+--> BUG ['race'] in 9.6s   expected ['race']  OK
+
+=== block_sum  (reduce.cu)  out[b] = sum of x[256b : 256b+256] (smem tree)
+[PROVED ] launch     launch configuration valid
+[PROVED ] overflow   18 obligations discharged
+[PROVED ] divzero    no obligations
+[PROVED ] align      7 obligations discharged
+    (remaining checks over ideal integers)
+[PROVED ] oob        7 obligations discharged
+[PROVED ] race       race-free: 682 access pairs ordered or disjoint
+[PROVED ] divergence 89 barrier(s) uniform across the CTA
+[PROVED ] coverage   every element of Out is written
+--> VERIFIED  in 9.4s   expected VERIFIED  OK
+
+=== tile_stride_buggy  (reduce.cu)  per-256 block: y = transpose-through-smem(x)
+[PROVED ] launch     launch configuration valid
+[PROVED ] overflow   30 obligations discharged
+[PROVED ] divzero    no obligations
+[PROVED ] align      4 obligations discharged
+    (remaining checks over ideal integers)
+[PROVED ] oob        4 obligations discharged
+[BUG    ] race       write-write intra-CTA data race on shared memory: `st.shared.f32 	[%r9], %f1;` vs `st.shared.f32 	[%r9], %f1;`
+            at: st.shared.f32 	[%r9], %f1;
+            witness: x=0x4, y=0x404, n=1, ctaid.x@A=0, tid.x@A=16, ctaid.x@B=0, tid.x@B=0, tid.y@B=1, addr=4160
+[PROVED ] divergence 1 barrier(s) uniform across the CTA
+[PROVED ] coverage   every element of Y is written
+--> BUG ['race'] in 0.5s   expected ['race']  OK
+
+=== tile_stride_fixed  (reduce.cu)  per-256 block: y = transpose-through-smem(x)
+[PROVED ] launch     launch configuration valid
+[PROVED ] overflow   28 obligations discharged
+[PROVED ] divzero    no obligations
+[PROVED ] align      4 obligations discharged
+    (remaining checks over ideal integers)
+[PROVED ] oob        4 obligations discharged
+[PROVED ] race       race-free: 4 access pairs ordered or disjoint
+[PROVED ] divergence 1 barrier(s) uniform across the CTA
+[PROVED ] coverage   every element of Y is written
+--> VERIFIED  in 0.5s   expected VERIFIED  OK
+
+=== partial_sync_buggy  (reduce.cu)  barrier under `if (t < valid)`
+[PROVED ] launch     launch configuration valid
+[PROVED ] overflow   16 obligations discharged
+[PROVED ] divzero    no obligations
+[PROVED ] align      4 obligations discharged
+    (remaining checks over ideal integers)
+[PROVED ] oob        4 obligations discharged
+[PROVED ] race       race-free: 4 access pairs ordered or disjoint
+[BUG    ] divergence barrier not reached by all threads of the CTA (deadlock / undefined behaviour)
+            at: bar.sync 	0;
+            witness: x=0x404, out=0x4, n=1, valid=1, ctaid.x=0, tid.x=0, ctaid.x@B=0, tid.x@B=1
+[BUG    ] coverage   some elements of output Out are never written (uninitialized output)
+            witness: x=0x4, out=0x404, n=1, valid=255, ctaid.x=0, tid.x=0, Out[0]=255
+--> BUG ['coverage', 'divergence'] in 0.3s   expected ['coverage', 'divergence']  OK
+
+kernel                             verdict   bug classes                          time
+softmax_rows                       VERIFIED                                       742.1s 
+combine_buggy                      BUG       coverage                             185.3s 
+combine_fixed                      VERIFIED                                       185.3s 
+rows_ceildiv_buggy                 BUG       coverage,overflow                      7.2s 
+rows_ceildiv_fixed                 VERIFIED                                       185.4s 
+varlen_blocks_buggy                BUG       divzero,overflow                       0.8s 
+varlen_blocks_fixed                VERIFIED                                         0.2s 
+row_max_buggy                      BUG       overflow                              95.0s 
+row_max_fixed                      VERIFIED                                         0.4s 
+vec_add                            VERIFIED                                       370.4s 
+row_scale_buggy                    BUG       coverage,oob,overflow,race            15.3s 
+row_scale_fixed                    VERIFIED                                        15.1s 
+tail_store_buggy                   BUG       oob                                    0.2s 
+tail_store_fixed                   VERIFIED                                         0.2s 
+grouped_store_buggy                BUG       functional,oob,race                  206.8s 
+grouped_store_fixed                PARTIAL                                        266.2s 
+scale_vec4_buggy                   BUG       align,oob                              0.7s 
+scale_vec4_fixed                   VERIFIED                                         2.4s 
+rowsum                             VERIFIED                                       185.5s 
+linear_nobias                      BUG       functional                           185.7s 
+linear_bias                        VERIFIED                                       370.7s 
+block_sum_nosync                   BUG       race                                   9.6s 
+block_sum                          VERIFIED                                         9.4s 
+tile_stride_buggy                  BUG       race                                   0.5s 
+tile_stride_fixed                  VERIFIED                                         0.5s 
+partial_sync_buggy                 BUG       coverage,divergence                    0.3s 

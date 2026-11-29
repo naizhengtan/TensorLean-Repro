@@ -1,0 +1,37 @@
+=== combine_buggy
+  replay coverage   params={'num_splits': 1, 'n': 1}  ->  1 element(s) of Out never written; 1 element(s) of Out differ from the NumPy reference
+=== rows_ceildiv_buggy
+  replay overflow   params={'seqlen': 2147483521, 'num_heads': 1}  ->  2147483521 element(s) of Out never written; 2147483521 element(s) of Out differ from the NumPy reference
+  replay overflow   params={'seqlen': 2147483521, 'num_heads': 1}  ->  2147483521 element(s) of Out never written; 2147483521 element(s) of Out differ from the NumPy reference
+  replay coverage   params={'seqlen': 11997115, 'num_heads': 179}  ->  2147483585 element(s) of Out never written; 2147483585 element(s) of Out differ from the NumPy reference
+=== varlen_blocks_buggy
+  replay overflow   params={'batch': 1, 'total_blocks': 0, 'nnz': 0}  ->  no fault; outputs NB[:4]=[-1]
+  replay divzero    params={'batch': 1, 'total_blocks': 0, 'nnz': 0}  ->  no fault; outputs NB[:4]=[-1]
+=== row_max_buggy
+  replay overflow   params={'rows': 1, 'n_cols': 2147483393}  ->  kernel execution: CUDA_ERROR_ILLEGAL_ADDRESS (700)
+=== row_scale_buggy
+  replay overflow   params={'rows': 1047554, 'cols': 2, 'stride': 4100}  ->  skipped: witness needs 32.0 GiB
+  replay overflow   params={'rows': 1048576, 'cols': 16257, 'stride': 16384}  ->  skipped: witness needs 128.0 GiB
+  replay overflow   params={'rows': 1048576, 'cols': 16257, 'stride': 16384}  ->  skipped: witness needs 128.0 GiB
+  replay oob        params={'rows': 12917, 'cols': 1081566, 'stride': 1307900}  ->  skipped: witness needs 125.9 GiB
+  replay oob        params={'rows': 949375, 'cols': 256, 'stride': 17376}  ->  skipped: witness needs 122.9 GiB
+  replay race       params={'rows': 201106, 'cols': 76114, 'stride': 76115}  ->  skipped: witness needs 114.0 GiB
+  replay coverage   params={'rows': 1024, 'cols': 16777122, 'stride': 16777216}  ->  skipped: witness needs 128.0 GiB
+=== tail_store_buggy
+  replay oob        params={'total': 1}  ->  kernel execution: CUDA_ERROR_LAUNCH_FAILED (719); compute-sanitizer: 193 error(s), e.g. Invalid __global__ read of size 4 bytes
+  replay oob        params={'total': 1}  ->  kernel execution: CUDA_ERROR_LAUNCH_FAILED (719); compute-sanitizer: 193 error(s), e.g. Invalid __global__ read of size 4 bytes
+=== grouped_store_buggy
+  replay oob        params={'G': 1, 'M': 1}  ->  kernel execution: CUDA_ERROR_LAUNCH_FAILED (719); compute-sanitizer: 253 error(s), e.g. Invalid __global__ write of size 4 bytes
+  replay race       params={'G': 2, 'M': 1}  ->  6 element(s) of D differ from the NumPy reference
+  replay functional params={'G': 1, 'M': 1}  ->  no fault; outputs D[:4]=[0.2739233672618866, -0.46042656898498535, -0.9180529713630676, -0.9669447541236877]
+=== scale_vec4_buggy
+  replay align      params={'n': 1}  ->  kernel execution: CUDA_ERROR_LAUNCH_FAILED (719); compute-sanitizer: 2 error(s), e.g. Invalid __global__ read of size 16 bytes
+  replay align      params={'n': 1}  ->  kernel execution: CUDA_ERROR_LAUNCH_FAILED (719); compute-sanitizer: 2 error(s), e.g. Invalid __global__ read of size 16 bytes
+  replay oob        params={'n': 1}  ->  kernel execution: CUDA_ERROR_LAUNCH_FAILED (719); compute-sanitizer: 2 error(s), e.g. Invalid __global__ read of size 16 bytes
+  replay oob        params={'n': 1}  ->  kernel execution: CUDA_ERROR_LAUNCH_FAILED (719); compute-sanitizer: 2 error(s), e.g. Invalid __global__ read of size 16 bytes
+=== tile_stride_buggy
+  replay race       params={'n': 1}  ->  compute-sanitizer: 1 error(s), e.g. Error: Race reported between Write access at tile_stride_buggy+0x190 in reduce.cu:61; 112 element(s) of Y differ from the NumPy reference
+=== partial_sync_buggy
+  replay divergence params={'n': 1, 'valid': 1}  ->  255 element(s) of Out never written
+  replay coverage   params={'n': 1, 'valid': 255}  ->  1 element(s) of Out never written
+replay exit 0

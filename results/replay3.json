@@ -1,0 +1,98 @@
+[
+ {
+  "kernel": "scale_vec4_buggy",
+  "check": "align",
+  "params": {
+   "n": 1
+  },
+  "bytes": 8,
+  "observed": "kernel execution: CUDA_ERROR_LAUNCH_FAILED (719); compute-sanitizer: 2 error(s), e.g. Invalid __global__ read of size 16 bytes",
+  "raw": {
+   "grid": [
+    1,
+    1,
+    1
+   ],
+   "block": [
+    128,
+    1,
+    1
+   ],
+   "error": "kernel execution: CUDA_ERROR_LAUNCH_FAILED (719)",
+   "sanitizer_errors": 2,
+   "sanitizer_first": "Invalid __global__ read of size 16 bytes"
+  }
+ },
+ {
+  "kernel": "scale_vec4_buggy",
+  "check": "align",
+  "params": {
+   "n": 1
+  },
+  "bytes": 8,
+  "observed": "kernel execution: CUDA_ERROR_LAUNCH_FAILED (719); compute-sanitizer: 2 error(s), e.g. Invalid __global__ read of size 16 bytes",
+  "raw": {
+   "grid": [
+    1,
+    1,
+    1
+   ],
+   "block": [
+    128,
+    1,
+    1
+   ],
+   "error": "kernel execution: CUDA_ERROR_LAUNCH_FAILED (719)",
+   "sanitizer_errors": 2,
+   "sanitizer_first": "Invalid __global__ read of size 16 bytes"
+  }
+ },
+ {
+  "kernel": "scale_vec4_buggy",
+  "check": "oob",
+  "params": {
+   "n": 1
+  },
+  "bytes": 8,
+  "observed": "kernel execution: CUDA_ERROR_LAUNCH_FAILED (719); compute-sanitizer: 2 error(s), e.g. Invalid __global__ read of size 16 bytes",
+  "raw": {
+   "grid": [
+    1,
+    1,
+    1
+   ],
+   "block": [
+    128,
+    1,
+    1
+   ],
+   "error": "kernel execution: CUDA_ERROR_LAUNCH_FAILED (719)",
+   "sanitizer_errors": 2,
+   "sanitizer_first": "Invalid __global__ read of size 16 bytes"
+  }
+ },
+ {
+  "kernel": "scale_vec4_buggy",
+  "check": "oob",
+  "params": {
+   "n": 1
+  },
+  "bytes": 8,
+  "observed": "kernel execution: CUDA_ERROR_LAUNCH_FAILED (719); compute-sanitizer: 2 error(s), e.g. Invalid __global__ read of size 16 bytes",
+  "raw": {
+   "grid": [
+    1,
+    1,
+    1
+   ],
+   "block": [
+    128,
+    1,
+    1
+   ],
+   "error": "kernel execution: CUDA_ERROR_LAUNCH_FAILED (719)",
+   "sanitizer_errors": 2,
+   "sanitizer_first": "Invalid __global__ read of size 16 bytes"
+  }
+ }
+]

@@ -1,0 +1,166 @@
+[
+ {
+  "kernel": "linear_nobias",
+  "check": "functional",
+  "params": {
+   "rows": 1,
+   "cols": 1
+  },
+  "bytes": 16,
+  "observed": "1 element(s) of Out differ from the NumPy reference",
+  "raw": {
+   "grid": [
+    1,
+    1,
+    1
+   ],
+   "block": [
+    128,
+    1,
+    1
+   ],
+   "unwritten": {
+    "Out": 0
+   },
+   "mismatch": {
+    "Out": 1
+   },
+   "sample": {
+    "Out": [
+     -0.12612159550189972
+    ]
+   }
+  }
+ },
+ {
+  "kernel": "block_sum_nosync",
+  "check": "race",
+  "params": {
+   "n": 1
+  },
+  "bytes": 8,
+  "observed": "compute-sanitizer: 1 error(s), e.g. Error: Race reported between Write access at block_sum_nosync+0xd0 in reduce.cu:47",
+  "raw": {
+   "grid": [
+    1,
+    1,
+    1
+   ],
+   "block": [
+    256,
+    1,
+    1
+   ],
+   "unwritten": {
+    "Out": 0
+   },
+   "mismatch": {
+    "Out": 0
+   },
+   "sample": {
+    "Out": [
+     0.2739233672618866
+    ]
+   },
+   "sanitizer_errors": 1,
+   "sanitizer_first": "Error: Race reported between Write access at block_sum_nosync+0xd0 in reduce.cu:47"
+  }
+ },
+ {
+  "kernel": "grouped_store_buggy",
+  "check": "oob",
+  "params": {
+   "G": 1,
+   "M": 1
+  },
+  "bytes": 66560,
+  "observed": "kernel execution: CUDA_ERROR_LAUNCH_FAILED (719); compute-sanitizer: 249 error(s), e.g. Invalid __global__ write of size 4 bytes",
+  "raw": {
+   "grid": [
+    1,
+    1,
+    1
+   ],
+   "block": [
+    64,
+    4,
+    1
+   ],
+   "error": "kernel execution: CUDA_ERROR_LAUNCH_FAILED (719)",
+   "sanitizer_errors": 249,
+   "sanitizer_first": "Invalid __global__ write of size 4 bytes"
+  }
+ },
+ {
+  "kernel": "grouped_store_buggy",
+  "check": "race",
+  "params": {
+   "G": 2,
+   "M": 1
+  },
+  "bytes": 133120,
+  "observed": "5 element(s) of D differ from the NumPy reference",
+  "raw": {
+   "grid": [
+    2,
+    1,
+    1
+   ],
+   "block": [
+    64,
+    4,
+    1
+   ],
+   "unwritten": {
+    "D": 0
+   },
+   "mismatch": {
+    "D": 5
+   },
+   "sample": {
+    "D": [
+     0.2739233672618866,
+     -0.46042656898498535,
+     -0.9180529713630676,
+     -0.9669447541236877
+    ]
+   }
+  }
+ },
+ {
+  "kernel": "grouped_store_buggy",
+  "check": "functional",
+  "params": {
+   "G": 1,
+   "M": 1
+  },
+  "bytes": 66560,
+  "observed": "no fault; outputs D[:4]=[0.2739233672618866, -0.46042656898498535, -0.9180529713630676, -0.9669447541236877]",
+  "raw": {
+   "grid": [
+    1,
+    1,
+    1
+   ],
+   "block": [
+    64,
+    4,
+    1
+   ],
+   "unwritten": {
+    "D": 0
+   },
+   "mismatch": {
+    "D": 0
+   },
+   "sample": {
+    "D": [
+     0.2739233672618866,
+     -0.46042656898498535,
+     -0.9180529713630676,
+     -0.9669447541236877
+    ]
+   }
+  }
+ }
+]
